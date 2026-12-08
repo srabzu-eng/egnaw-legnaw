@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>የሰፈር አብሮአድጎች ማህበር - አቴንዳንስ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans Ethiopic"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Noto Sans Ethiopic', sans-serif;
+            background-color: #f3f5f4;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .tab-active {
+            color: #065f46;
+            font-weight: 700;
+        }
+        .tab-active i, .tab-active svg {
+            stroke-width: 2.5;
+            color: #065f46;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased pb-24">
+
+    <!-- ==================== TOP APP HEADER ==================== -->
+    <header class="sticky top-0 z-30 bg-emerald-800 text-white shadow-md">
+        <div class="max-w-lg mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-xl bg-amber-400 text-emerald-950 flex items-center justify-center font-extrabold text-xl shadow-inner shrink-0">
+                    ማ
+                </div>
+                <div>
+                    <h1 class="text-base font-bold leading-tight">የሰፈር አብሮአድጎች ማህበር</h1>
+                    <p class="text-[11px] text-emerald-200">የአቴንዳንስ እና ተሳትፎ መቆጣጠሪያ</p>
+                </div>
+            </div>
+
+            <!-- Backup / Sync Trigger -->
+            <button onclick="openBackupModal()" class="p-2.5 rounded-xl bg-emerald-700/80 hover:bg-emerald-700 active:scale-95 transition text-emerald-100 flex items-center gap-1 text-xs font-semibold" title="መረጃ መለዋወጫ">
+                <i data-lucide="share-2" class="w-4 h-4"></i>
+                <span class="hidden sm:inline">Backup</span>
+            </button>
+        </div>
+
+        <!-- Editable Leadership Selector Bar -->
+        <div class="bg-emerald-900/95 border-t border-emerald-700/60 px-4 py-2.5">
+            <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 text-xs text-emerald-200 shrink-0">
+                    <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                    <span>መዝጋቢ፦</span>
+                </div>
+                
+                <div class="flex items-center gap-1.5 flex-1 justify-end">
+                    <select id="leaderSelect" onchange="changeActiveLeader(this.value)" class="bg-emerald-800 text-white text-xs font-semibold rounded-xl px-2.5 py-2 border border-emerald-600 focus:outline-none focus:ring-2 focus:ring-amber-400 w-full max-w-[185px] truncate">
+                        <!-- Populated dynamically -->
+                    </select>
+
+                    <button onclick="openLeadersModal()" class="px-2.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 active:scale-95 text-emerald-950 font-bold text-xs flex items-center gap-1 shrink-0 shadow-xs transition">
+                        <i data-lucide="user-cog" class="w-3.5 h-3.5"></i>
+                        <span>አመራሮችን አስተካክል</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Toast Notification Banner -->
+    <div id="toast" class="fixed top-28 left-1/2 -translate-x-1/2 z-50 hidden transition-all duration-300 w-[92%] max-w-sm">
+        <div class="bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-sm font-medium border border-slate-700">
+            <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-400 shrink-0"></i>
+            <span id="toastMessage">መልዕክት</span>
+        </div>
+    </div>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main class="max-w-lg mx-auto px-4 pt-4">
+
+        <!-- ==================== TAB 1: TAKE ATTENDANCE (አቴንዳንስ) ==================== -->
+        <section id="tab-attendance" class="space-y-4">
+            
+            <!-- Event Configuration Card -->
+            <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/80 space-y-3.5">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                        <span class="w-1.5 h-5 bg-emerald-600 rounded-full"></span>
+                        የዕለቱ ሁነት መረጃ
+                    </h2>
+                    <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        አዲስ መዝገብ
+                    </span>
+                </div>
+
+                <!-- Event Type Toggle -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">የሁነቱ አይነት ይምረጡ</label>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button type="button" id="btnTypeMonthly" onclick="setEventType('ወርሃዊ ስብሰባ')" class="py-3 px-3 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-900 font-bold text-sm flex items-center justify-center gap-2 transition">
+                            <i data-lucide="calendar-days" class="w-4 h-4 text-emerald-700"></i>
+                            <span>ወርሃዊ ስብሰባ</span>
+                        </button>
+                        <button type="button" id="btnTypeFuneral" onclick="setEventType('ለቅሶ')" class="py-3 px-3 rounded-xl border-2 border-slate-200 bg-white text-slate-600 font-semibold text-sm flex items-center justify-center gap-2 transition">
+                            <i data-lucide="heart-handshake" class="w-4 h-4 text-slate-500"></i>
+                            <span>ለቅሶ</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Ethiopian Month & Day/Year Selection -->
+                <div class="grid grid-cols-12 gap-2.5">
+                    <div class="col-span-5">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">ወር (Month)</label>
+                        <select id="ethMonth" class="w-full px-2.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:border-emerald-600 bg-slate-50">
+                            <option value="መስከረም">መስከረም</option>
+                            <option value="ጥቅምት">ጥቅምት</option>
+                            <option value="ኅዳር" selected>ኅዳር</option>
+                            <option value="ታኅሣሥ">ታኅሣሥ</option>
+                            <option value="ጥር">ጥር</option>
+                            <option value="የካቲት">የካቲት</option>
+                            <option value="መጋቢት">መጋቢት</option>
+                            <option value="ሚያዝያ">ሚያዝያ</option>
+                            <option value="ግንቦት">ግንቦት</option>
+                            <option value="ሰኔ">ሰኔ</option>
+                            <option value="ሐምሌ">ሐምሌ</option>
+                            <option value="ነሐሴ">ነሐሴ</option>
+                            <option value="ጳጉሜ">ጳጉሜ</option>
+                        </select>
+                    </div>
+                    <div class="col-span-3">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">ቀን (Day)</label>
+                        <input type="number" id="ethDay" min="1" max="30" placeholder="ቀን" class="w-full px-2.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-center focus:outline-none focus:border-emerald-600 bg-slate-50">
+                    </div>
+                    <div class="col-span-4">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">ዓ.ም (Year)</label>
+                        <input type="number" id="ethYear" value="2019" class="w-full px-2.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-center focus:outline-none focus:border-emerald-600 bg-slate-50">
+                    </div>
+                </div>
+
+                <!-- Auto-Location Field -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">ቦታ (Location)</label>
+                    <div class="relative">
+                        <input type="text" id="eventLocation" value="አዳራሽ" placeholder="ቦታ ያስገቡ..." class="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:border-emerald-600 bg-slate-50">
+                        <i data-lucide="map-pin" class="w-4 h-4 text-emerald-700 absolute left-3 top-3"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Summary Counters -->
+            <div class="grid grid-cols-3 gap-2.5">
+                <div class="bg-emerald-600 text-white rounded-2xl p-3 text-center shadow-xs">
+                    <div id="countPresent" class="text-2xl font-extrabold">0</div>
+                    <div class="text-xs font-medium text-emerald-100">ተገኝቷል</div>
+                </div>
+                <div class="bg-rose-600 text-white rounded-2xl p-3 text-center shadow-xs">
+                    <div id="countAbsent" class="text-2xl font-extrabold">0</div>
+                    <div class="text-xs font-medium text-rose-100">ቀርቷል</div>
+                </div>
+                <div class="bg-amber-500 text-white rounded-2xl p-3 text-center shadow-xs">
+                    <div id="countExcused" class="text-2xl font-extrabold">0</div>
+                    <div class="text-xs font-medium text-amber-100">በፍቃድ</div>
+                </div>
+            </div>
+
+            <!-- Quick Filter & Mark All Controls -->
+            <div class="space-y-2.5">
+                <div class="relative">
+                    <input type="text" id="attendanceSearch" oninput="renderAttendanceList()" placeholder="የአባል ስም ፈልግ..." class="w-full pl-9 pr-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:border-emerald-600">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-3"></i>
+                </div>
+
+                <div class="flex items-center justify-between px-1">
+                    <span class="text-xs font-bold text-slate-600">የአባላት ዝርዝር (<span id="totalMembersCount">0</span>)</span>
+                    <div class="flex gap-2">
+                        <button type="button" onclick="markAllAs('present')" class="text-xs font-bold text-emerald-800 bg-emerald-100 hover:bg-emerald-200 px-3 py-1.5 rounded-xl transition">
+                            ሁሉንም ተገኝቷል በል
+                        </button>
+                        <button type="button" onclick="resetCurrentAttendance()" class="text-xs font-semibold text-slate-600 bg-slate-200 hover:bg-slate-300 px-2.5 py-1.5 rounded-xl transition">
+                            አጽዳ
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Members Attendance Cards -->
+            <div id="attendanceList" class="space-y-2.5">
+                <!-- Populated by JS -->
+            </div>
+
+            <!-- Save Button -->
+            <div class="pt-2 pb-4">
+                <button type="button" onclick="saveAttendanceRecord()" class="w-full py-4 px-6 rounded-2xl bg-emerald-800 hover:bg-emerald-900 active:scale-[0.99] text-white font-bold text-base shadow-lg shadow-emerald-900/20 flex items-center justify-center gap-2 transition">
+                    <i data-lucide="save" class="w-5 h-5 text-amber-400"></i>
+                    <span>አቴንዳንሱን መዝግብ (Save)</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2: MEMBERS (አባላት) ==================== -->
+        <section id="tab-members" class="hidden space-y-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-800">የማህበሩ አባላት</h2>
+                    <p class="text-xs text-slate-500">ጠቅላላ የተመዘገቡ አባላት፡ <span id="membersTabCount" class="font-bold text-emerald-700">0</span></p>
+                </div>
+                <button onclick="openMemberModal()" class="bg-emerald-700 hover:bg-emerald-800 active:scale-95 text-white px-4 py-2.5 rounded-xl font-bold text-sm shadow-xs flex items-center gap-1.5 transition">
+                    <i data-lucide="user-plus" class="w-4 h-4"></i>
+                    <span>አዲስ አባል</span>
+                </button>
+            </div>
+
+            <!-- Search Input -->
+            <div class="relative">
+                <input type="text" id="memberSearch" oninput="renderMembersList()" placeholder="በስም ወይም በስልክ ቁጥር ይፈልጉ..." class="w-full pl-10 pr-4 py-3 rounded-2xl bg-white border border-slate-200 text-sm shadow-xs focus:outline-none focus:border-emerald-600">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5"></i>
+            </div>
+
+            <!-- Members List -->
+            <div id="membersDirectoryList" class="space-y-2.5">
+                <!-- Populated by JS -->
+            </div>
+        </section>
+
+        <!-- ==================== TAB 3: HISTORY (ታሪክ) ==================== -->
+        <section id="tab-history" class="hidden space-y-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-800">የአቴንዳንስ ታሪክ</h2>
+                    <p class="text-xs text-slate-500">የተመዘገቡ ስብሰባዎች እና ለቅሶዎች (<span id="eventsCountBadge">0</span>)</p>
+                </div>
+            </div>
+
+            <div id="historyEventsView" class="space-y-3">
+                <!-- Populated by JS -->
+            </div>
+        </section>
+
+        <!-- ==================== TAB 4: REPORTS & ANALYTICS (ሪፖርት) ==================== -->
+        <section id="tab-reports" class="hidden space-y-4">
+            <div>
+                <h2 class="text-lg font-bold text-slate-800">የተሳትፎ ሪፖርት እና ክትትል</h2>
+                <p class="text-xs text-slate-500">አጠቃላይ የማህበሩ እንቅስቃሴ እና የቀሪዎች ዝርዝር</p>
+            </div>
+
+            <!-- Summary Metric Cards -->
+            <div class="grid grid-cols-3 gap-2.5">
+                <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 text-center shadow-xs">
+                    <div id="statTotalMembers" class="text-2xl font-extrabold text-slate-800">0</div>
+                    <div class="text-[11px] font-semibold text-slate-500 mt-0.5">ጠቅላላ አባላት</div>
+                </div>
+                <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 text-center shadow-xs">
+                    <div id="statTotalMonthly" class="text-2xl font-extrabold text-emerald-700">0</div>
+                    <div class="text-[11px] font-semibold text-slate-500 mt-0.5">ወርሃዊ ስብሰባ</div>
+                </div>
+                <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 text-center shadow-xs">
+                    <div id="statTotalFuneral" class="text-2xl font-extrabold text-slate-800">0</div>
+                    <div class="text-[11px] font-semibold text-slate-500 mt-0.5">የለቅሶ ጥሪ</div>
+                </div>
+            </div>
+
+            <!-- Repeat Absentees Header -->
+            <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 text-xs text-amber-950 leading-relaxed flex items-start gap-2.5">
+                <i data-lucide="alert-triangle" class="w-5 h-5 text-amber-600 shrink-0 mt-0.5"></i>
+                <div>
+                    <strong>ተደጋጋሚ ቀሪዎች (ክትትል የሚያስፈልጋቸው)፦</strong> ያለ ፍቃድ «ቀርቷል» የተባሉ አባላት በብዛት ቅደም ተከተል ከዚህ በታች ቀርበዋል።
+                </div>
+            </div>
+
+            <!-- Repeat Absentees List -->
+            <div id="absenceReportList" class="space-y-2.5">
+                <!-- Populated by JS -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== BOTTOM NAVIGATION BAR (4 TABS) ==================== -->
+    <nav class="fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-slate-200 shadow-[0_-4px_12px_rgba(0,0,0,0.04)]">
+        <div class="max-w-lg mx-auto grid grid-cols-4 h-16">
+            <button onclick="switchTab('attendance')" id="nav-attendance" class="flex flex-col items-center justify-center gap-1 text-slate-500 tab-active transition">
+                <i data-lucide="clipboard-check" class="w-5 h-5"></i>
+                <span class="text-[11px]">አቴንዳንስ</span>
+            </button>
+
+            <button onclick="switchTab('members')" id="nav-members" class="flex flex-col items-center justify-center gap-1 text-slate-500 transition">
+                <i data-lucide="users" class="w-5 h-5"></i>
+                <span class="text-[11px]">አባላት</span>
+            </button>
+
+            <button onclick="switchTab('history')" id="nav-history" class="flex flex-col items-center justify-center gap-1 text-slate-500 transition">
+                <i data-lucide="history" class="w-5 h-5"></i>
+                <span class="text-[11px]">ታሪክ</span>
+            </button>
+
+            <button onclick="switchTab('reports')" id="nav-reports" class="flex flex-col items-center justify-center gap-1 text-slate-500 transition">
+                <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+                <span class="text-[11px]">ሪፖርት</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ==================== MODAL 1: EDIT LEADERS (የአመራሮች ስም ማስተካከያ) ==================== -->
+    <div id="leadersModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div>
+                    <h3 class="text-base font-bold text-slate-800">የአመራር አባላት ስም ማስተካከያ</h3>
+                    <p class="text-xs text-slate-500">ስሞቹ ሲቀየሩ በማንኛውም ጊዜ እዚህ ማስተካከል ይችላሉ</p>
+                </div>
+                <button onclick="closeLeadersModal()" class="p-1.5 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form onsubmit="saveLeadersForm(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">1ኛ አመራር (ዋና አስተባባሪ)</label>
+                    <input type="text" id="leaderInput0" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:border-emerald-600">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">2ኛ አመራር (ፀሐፊ)</label>
+                    <input type="text" id="leaderInput1" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:border-emerald-600">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">3ኛ አመራር (ገንዘብ ያዥ)</label>
+                    <input type="text" id="leaderInput2" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:border-emerald-600">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">4ኛ አመራር (ቁጥጥር / አባል)</label>
+                    <input type="text" id="leaderInput3" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:border-emerald-600">
+                </div>
+
+                <div class="pt-2 flex gap-2.5">
+                    <button type="button" onclick="closeLeadersModal()" class="flex-1 py-3 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm">ተመለስ</button>
+                    <button type="submit" class="flex-1 py-3 rounded-xl bg-emerald-700 text-white font-bold text-sm shadow-md">ስሞቹን አስቀምጥ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 2: ADD / EDIT MEMBER ==================== -->
+    <div id="memberModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 id="memberModalTitle" class="text-base font-bold text-slate-800">አዲስ አባል መመዝገቢያ</h3>
+                <button onclick="closeMemberModal()" class="p-1.5 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form onsubmit="saveMemberForm(event)" class="space-y-3.5">
+                <input type="hidden" id="editMemberId">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">ሙሉ ስም *</label>
+                    <input type="text" id="memberName" required placeholder="ምሳሌ፡ ዳዊት ተስፋዬ" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-emerald-600">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">ስልክ ቁጥር *</label>
+                    <input type="tel" id="memberPhone" required placeholder="ምሳሌ፡ 0911223344" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-emerald-600">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">የሰፈር አድራሻ / ልዩ መለያ</label>
+                    <input type="text" id="memberAddress" placeholder="ምሳሌ፡ ላይኛው ሰፈር" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-emerald-600">
+                </div>
+
+                <div class="pt-2 flex gap-2.5">
+                    <button type="button" onclick="closeMemberModal()" class="flex-1 py-3 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm">ተመለስ</button>
+                    <button type="submit" class="flex-1 py-3 rounded-xl bg-emerald-700 text-white font-bold text-sm shadow-md">መዝግብ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 3: EVENT DETAILS & SHARE ==================== -->
+    <div id="eventDetailModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl max-h-[88vh] flex flex-col">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3 shrink-0">
+                <div>
+                    <span id="modalEventBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">ወርሃዊ ስብሰባ</span>
+                    <h3 id="modalEventTitle" class="text-base font-bold text-slate-800 mt-1">ዝርዝር ሪፖርት</h3>
+                </div>
+                <button onclick="closeEventDetailModal()" class="p-1.5 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div id="modalEventBody" class="py-3 overflow-y-auto space-y-3 text-sm flex-1">
+                <!-- Populated dynamically -->
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 shrink-0 space-y-2">
+                <button onclick="copyEventReportToClipboard()" class="w-full py-3.5 px-4 rounded-2xl bg-sky-600 hover:bg-sky-700 active:scale-[0.99] text-white font-bold text-sm shadow-md flex items-center justify-center gap-2 transition">
+                    <i data-lucide="copy" class="w-4 h-4"></i>
+                    <span>ለቴሌግራም / ዋትስአፕ ቅዳ</span>
+                </button>
+                <button id="deleteEventBtn" class="w-full py-2 text-xs font-semibold text-rose-600 hover:underline">
+                    ይህን መዝገብ ሰርዝ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 4: BACKUP & SYNC ==================== -->
+    <div id="backupModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="text-base font-bold text-slate-800">መረጃ ማስቀመጫ እና መለዋወጫ</h3>
+                <button onclick="closeBackupModal()" class="p-1.5 rounded-full bg-slate-100 text-slate-500">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <p class="text-xs text-slate-600 leading-relaxed">
+                መረጃውን ለሌሎች አመራሮች ለማጋራት ከታች ያለውን ቁልፍ ተጭነው ኮፒ በማድረግ በቴሌግራም ይላኩላቸው። እነሱም እዚህ ጋር በመለጠፍ መረጃውን ማግኘት ይችላሉ።
+            </p>
+
+            <button onclick="exportDataToClipboard()" class="w-full py-3 px-4 rounded-xl bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-2">
+                <i data-lucide="upload" class="w-4 h-4"></i>
+                <span>መረጃውን ቅዳ (Export Backup)</span>
+            </button>
+
+            <div class="border-t border-slate-100 pt-3 space-y-2">
+                <label class="block text-xs font-bold text-slate-700">ከሌላ አመራር የተላከ መረጃ እዚህ ይለጥፉ (Import)፦</label>
+                <textarea id="importJsonInput" rows="3" placeholder='{"members": ...}' class="w-full p-2.5 rounded-xl border border-slate-300 text-xs font-mono focus:outline-none focus:border-emerald-600"></textarea>
+                <button onclick="importDataFromJson()" class="w-full py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs flex items-center justify-center gap-2">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    <span>መረጃውን አስገባ (Import Data)</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <textarea id="hiddenClipboardArea" class="fixed -top-96 left-0 opacity-0 pointer-events-none"></textarea>
+
+    <script>
+        // ==================== STORAGE KEYS & DEFAULTS ====================
+        const STORAGE_KEYS = {
+            MEMBERS: 'mahber_members_v2',
+            EVENTS: 'mahber_events_v2',
+            LEADERS: 'mahber_leaders_list_v2',
+            ACTIVE_LEADER: 'mahber_active_leader_v2'
+        };
+
+        const defaultLeaders = [
+            'አመራር 1 (ዋና አስተባባሪ)',
+            'አመራር 2 (ፀሐፊ)',
+            'አመራር 3 (ገንዘብ ያዥ)',
+            'አመራር 4 (ቁጥጥር)'
+        ];
+
+        const defaultMembers = [
+            { id: 'm1', name: 'አበበ ከበደ', phone: '0911234567', address: 'ላይኛው ሰፈር' },
+            { id: 'm2', name: 'ዳዊት ተስፋዬ', phone: '0912345678', address: 'መሃል ሰፈር' },
+            { id: 'm3', name: 'ብሩክ ታደሰ', phone: '0913456789', address: 'ታችኛው ሰፈር' },
+            { id: 'm4', name: 'ዮሐንስ መኮንን', phone: '0920112233', address: 'ዋናው መንገድ ዳር' },
+            { id: 'm5', name: 'ሳሙኤል ገብረመድህን', phone: '0911987654', address: 'ትምህርት ቤት ጀርባ' },
+            { id: 'm6', name: 'ኤርሚያስ ኃይሉ', phone: '0930445566', address: 'ላይኛው ሰፈር' },
+            { id: 'm7', name: 'ናትናኤል አለሙ', phone: '0914778899', address: 'መሃል ሰፈር' },
+            { id: 'm8', name: 'ሚካኤል ደረጀ', phone: '0922665544', address: 'ታችኛው ሰፈር' }
+        ];
+
+        const defaultEvents = [
+            {
+                id: 'ev_sample_1',
+                type: 'ወርሃዊ ስብሰባ',
+                month: 'ኅዳር',
+                day: '15',
+                year: '2019',
+                location: 'አዳራሽ',
+                recordedBy: 'አመራር 1 (ዋና አስተባባሪ)',
+                records: {
+                    'm1': { status: 'present', note: '' },
+                    'm2': { status: 'present', note: '' },
+                    'm3': { status: 'absent', note: '' },
+                    'm4': { status: 'present', note: '' },
+                    'm5': { status: 'excused', note: 'በህመም ምክንያት' },
+                    'm6': { status: 'present', note: '' },
+                    'm7': { status: 'absent', note: '' },
+                    'm8': { status: 'present', note: '' }
+                }
+            }
+        ];
+
+        // ==================== APP STATE ====================
+        let leaders = [];
+        let activeLeader = '';
+        let members = [];
+        let events = [];
+        let currentEventType = 'ወርሃዊ ስብሰባ';
+        let currentDraft = {}; // { memberId: { status: 'present'|'absent'|'excused', note: '' } }
+        let selectedModalEventId = null;
+
+        // ==================== INITIALIZATION ====================
+        window.onload = function() {
+            loadAllData();
+            
+            // Set default Ethiopian day to current approximate day (e.g., 19)
+            document.getElementById('ethDay').value = '19';
+
+            renderLeadersDropdown();
+            renderAttendanceList();
+            renderMembersList();
+            renderHistoryView();
+            renderReportsView();
+            lucide.createIcons();
+        };
+
+        function loadAllData() {
+            try {
+                const sLeaders = localStorage.getItem(STORAGE_KEYS.LEADERS);
+                const sActiveLeader = localStorage.getItem(STORAGE_KEYS.ACTIVE_LEADER);
+                const sMembers = localStorage.getItem(STORAGE_KEYS.MEMBERS);
+                const sEvents = localStorage.getItem(STORAGE_KEYS.EVENTS);
+
+                leaders = sLeaders ? JSON.parse(sLeaders) : [...defaultLeaders];
+                activeLeader = sActiveLeader && leaders.includes(sActiveLeader) ? sActiveLeader : leaders[0];
+                members = sMembers ? JSON.parse(sMembers) : [...defaultMembers];
+                events = sEvents ? JSON.parse(sEvents) : [...defaultEvents];
+
+                if (!sLeaders) saveToStorage(STORAGE_KEYS.LEADERS, leaders);
+                if (!sMembers) saveToStorage(STORAGE_KEYS.MEMBERS, members);
+                if (!sEvents) saveToStorage(STORAGE_KEYS.EVENTS, events);
+            } catch (err) {
+                console.error('Data load error:', err);
+                leaders = [...defaultLeaders];
+                activeLeader = leaders[0];
+                members = [...defaultMembers];
+                events = [...defaultEvents];
+            }
+        }
+
+        function saveToStorage(key, value) {
+            localStorage.setItem(key, JSON.stringify(value));
+        }
+
+        // ==================== EDITABLE LEADERS LOGIC ====================
+        function renderLeadersDropdown() {
+            const select = document.getElementById('leaderSelect');
+            select.innerHTML = '';
+            leaders.forEach(leader => {
+                const opt = document.createElement('option');
+                opt.value = leader;
+                opt.textContent = leader;
+                if (leader === activeLeader) opt.selected = true;
+                select.appendChild(opt);
+            });
+        }
+
+        function changeActiveLeader(val) {
+            activeLeader = val;
+            localStorage.setItem(STORAGE_KEYS.ACTIVE_LEADER, activeLeader);
+            showToast(`መዝጋቢ አመራር ተመርጧል፦ ${activeLeader}`);
+        }
+
+        function openLeadersModal() {
+            for (let i = 0; i < 4; i++) {
+                document.getElementById(`leaderInput${i}`).value = leaders[i] || '';
+            }
+            document.getElementById('leadersModal').classList.remove('hidden');
+        }
+
+        function closeLeadersModal() {
+            document.getElementById('leadersModal').classList.add('hidden');
+        }
+
+        function saveLeadersForm(e) {
+            e.preventDefault();
+            const updated = [];
+            for (let i = 0; i < 4; i++) {
+                const val = document.getElementById(`leaderInput${i}`).value.trim();
+                updated.push(val || `አመራር ${i + 1}`);
+            }
+
+            const prevIndex = leaders.indexOf(activeLeader);
+            leaders = updated;
+            activeLeader = prevIndex !== -1 ? leaders[prevIndex] : leaders[0];
+
+            saveToStorage(STORAGE_KEYS.LEADERS, leaders);
+            localStorage.setItem(STORAGE_KEYS.ACTIVE_LEADER, activeLeader);
+
+            renderLeadersDropdown();
+            closeLeadersModal();
+            showToast('የአመራሮቹ ስም በትክክል ተቀይሯል!');
+        }
+
+        // ==================== TAB NAVIGATION ====================
+        function switchTab(tabName) {
+            ['attendance', 'members', 'history', 'reports'].forEach(t => {
+                document.getElementById(`tab-${t}`).classList.add('hidden');
+                document.getElementById(`nav-${t}`).classList.remove('tab-active');
+            });
+
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+            document.getElementById(`nav-${tabName}`).classList.add('tab-active');
+
+            if (tabName === 'attendance') renderAttendanceList();
+            if (tabName === 'members') renderMembersList();
+            if (tabName === 'history') renderHistoryView();
+            if (tabName === 'reports') renderReportsView();
+            lucide.createIcons();
+        }
+
+        // ==================== TAB 1: ATTENDANCE & AUTO-LOCATION ====================
+        function setEventType(type) {
+            currentEventType = type;
+            const btnMonthly = document.getElementById('btnTypeMonthly');
+            const btnFuneral = document.getElementById('btnTypeFuneral');
+            const locationInput = document.getElementById('eventLocation');
+
+            if (type === 'ወርሃዊ ስብሰባ') {
+                btnMonthly.className = 'py-3 px-3 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-900 font-bold text-sm flex items-center justify-center gap-2 transition';
+                btnFuneral.className = 'py-3 px-3 rounded-xl border-2 border-slate-200 bg-white text-slate-600 font-semibold text-sm flex items-center justify-center gap-2 transition';
+                
+                // Auto-default location to "አዳራሽ"
+                locationInput.value = 'አዳራሽ';
+                locationInput.placeholder = 'የስብሰባ ቦታ...';
+            } else {
+                btnFuneral.className = 'py-3 px-3 rounded-xl border-2 border-slate-800 bg-slate-800 text-white font-bold text-sm flex items-center justify-center gap-2 transition';
+                btnMonthly.className = 'py-3 px-3 rounded-xl border-2 border-slate-200 bg-white text-slate-600 font-semibold text-sm flex items-center justify-center gap-2 transition';
+                
+                // Clear location if it was "አዳራሽ" and set helpful placeholder
+                if (locationInput.value.trim() === 'አዳራሽ') {
+                    locationInput.value = '';
+                }
+                locationInput.placeholder = 'የሟች ቤተሰብ ሰፈር / ቦታ ያስገቡ...';
+            }
+            lucide.createIcons();
+        }
+
+        function setMemberAttendance(memberId, status) {
+            if (!currentDraft[memberId]) {
+                currentDraft[memberId] = { status: status, note: '' };
+            } else if (currentDraft[memberId].status === status) {
+                delete currentDraft[memberId];
+            } else {
+                currentDraft[memberId].status = status;
+                if (status === 'present') currentDraft[memberId].note = '';
+            }
+            renderAttendanceList();
+        }
+
+        function updateMemberNote(memberId, noteText) {
+            if (currentDraft[memberId]) {
+                currentDraft[memberId].note = noteText;
+            }
+        }
+
+        function markAllAs(status) {
+            members.forEach(m => {
+                currentDraft[m.id] = { status, note: '' };
+            });
+            renderAttendanceList();
+            showToast('ሁሉም አባላት «ተገኝቷል» ተብለው ተመርጠዋል');
+        }
+
+        function resetCurrentAttendance() {
+            currentDraft = {};
+            renderAttendanceList();
+        }
+
+        function updateLiveCounters() {
+            let present = 0, absent = 0, excused = 0;
+            members.forEach(m => {
+                const entry = currentDraft[m.id];
+                if (entry?.status === 'present') present++;
+                else if (entry?.status === 'absent') absent++;
+                else if (entry?.status === 'excused') excused++;
+            });
+
+            document.getElementById('countPresent').textContent = present;
+            document.getElementById('countAbsent').textContent = absent;
+            document.getElementById('countExcused').textContent = excused;
+            document.getElementById('totalMembersCount').textContent = members.length;
+        }
+
+        function renderAttendanceList() {
+            const container = document.getElementById('attendanceList');
+            const query = document.getElementById('attendanceSearch').value.toLowerCase().trim();
+            container.innerHTML = '';
+
+            const filtered = members.filter(m => m.name.toLowerCase().includes(query));
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center text-sm text-slate-500 border border-slate-200">ምንም አባል አልተገኘም።</div>`;
+                updateLiveCounters();
+                return;
+            }
+
+            filtered.forEach((member, idx) => {
+                const entry = currentDraft[member.id];
+                const status = entry?.status || '';
+                const note = entry?.note || '';
+
+                let borderClass = 'border-slate-200/80';
+                if (status === 'present') borderClass = 'border-emerald-400 bg-emerald-50/30';
+                if (status === 'absent') borderClass = 'border-rose-400 bg-rose-50/30';
+                if (status === 'excused') borderClass = 'border-amber-400 bg-amber-50/30';
+
+                const showNoteInput = status === 'absent' || status === 'excused';
+
+                const card = document.createElement('div');
+                card.className = `bg-white rounded-2xl p-3.5 shadow-xs border ${borderClass} transition space-y-2.5`;
+                card.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-6 h-6 rounded-full bg-slate-100 text-slate-600 text-xs font-bold flex items-center justify-center shrink-0">
+                                ${idx + 1}
+                            </span>
+                            <div>
+                                <h3 class="font-bold text-sm text-slate-800">${escapeHtml(member.name)}</h3>
+                                <p class="text-[11px] text-slate-500">${escapeHtml(member.address || member.phone)}</p>
+                            </div>
+                        </div>
+                        <a href="tel:${member.phone}" class="p-2 rounded-xl bg-slate-100 text-slate-600 hover:bg-emerald-100 hover:text-emerald-700 transition">
+                            <i data-lucide="phone" class="w-4 h-4"></i>
+                        </a>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2">
+                        <button type="button" onclick="setMemberAttendance('${member.id}', 'present')" 
+                            class="py-2.5 px-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1 ${status === 'present' ? 'bg-emerald-600 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-emerald-50'}">
+                            <span>✓</span> ተገኝቷል
+                        </button>
+                        <button type="button" onclick="setMemberAttendance('${member.id}', 'absent')" 
+                            class="py-2.5 px-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1 ${status === 'absent' ? 'bg-rose-600 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-rose-50'}">
+                            <span>✕</span> ቀርቷል
+                        </button>
+                        <button type="button" onclick="setMemberAttendance('${member.id}', 'excused')" 
+                            class="py-2.5 px-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1 ${status === 'excused' ? 'bg-amber-500 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-amber-50'}">
+                            <span>!</span> በፍቃድ
+                        </button>
+                    </div>
+
+                    ${showNoteInput ? `
+                        <input type="text" value="${escapeHtml(note)}" oninput="updateMemberNote('${member.id}', this.value)" 
+                            placeholder="ምክንያት / ማስታወሻ (ካለ)..." 
+                            class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs focus:outline-none focus:border-emerald-600">
+                    ` : ''}
+                `;
+                container.appendChild(card);
+            });
+
+            updateLiveCounters();
+            lucide.createIcons();
+        }
+
+        function saveAttendanceRecord() {
+            const month = document.getElementById('ethMonth').value;
+            const day = document.getElementById('ethDay').value.trim();
+            const year = document.getElementById('ethYear').value.trim() || '2019';
+            const location = document.getElementById('eventLocation').value.trim();
+
+            if (!day) {
+                showToast('እባክዎ የስብሰባውን/ለቅሶውን ቀን ያስገቡ!');
+                return;
+            }
+
+            if (Object.keys(currentDraft).length === 0) {
+                showToast('እባክዎ ቢያንስ የአንድ አባል አቴንዳንስ ምልክት ያድርጉ!');
+                return;
+            }
+
+            const finalRecords = {};
+            members.forEach(m => {
+                if (currentDraft[m.id]) {
+                    finalRecords[m.id] = { ...currentDraft[m.id] };
+                } else {
+                    finalRecords[m.id] = { status: 'absent', note: '' };
+                }
+            });
+
+            const newEvent = {
+                id: 'ev_' + Date.now(),
+                type: currentEventType,
+                month: month,
+                day: day,
+                year: year,
+                location: location || (currentEventType === 'ወርሃዊ ስብሰባ' ? 'አዳራሽ' : 'ያልተጠቀሰ ቦታ'),
+                recordedBy: activeLeader,
+                records: finalRecords
+            };
+
+            events.unshift(newEvent);
+            saveToStorage(STORAGE_KEYS.EVENTS, events);
+
+            currentDraft = {};
+            if (currentEventType === 'ለቅሶ') {
+                document.getElementById('eventLocation').value = '';
+            }
+            renderAttendanceList();
+            showToast('አቴንዳንሱ በትክክል ተመዝግቧል!');
+            switchTab('history');
+        }
+
+        // ==================== TAB 2: MEMBERS MANAGEMENT ====================
+        function getMemberStats(memberId) {
+            let present = 0, absent = 0, excused = 0, monthlyAbsent = 0, funeralAbsent = 0;
+            events.forEach(ev => {
+                const rec = ev.records[memberId];
+                const st = typeof rec === 'string' ? rec : rec?.status;
+                if (st === 'present') present++;
+                else if (st === 'absent') {
+                    absent++;
+                    if (ev.type === 'ወርሃዊ ስብሰባ') monthlyAbsent++;
+                    else funeralAbsent++;
+                } else if (st === 'excused') excused++;
+            });
+            return { present, absent, excused, monthlyAbsent, funeralAbsent };
+        }
+
+        function renderMembersList() {
+            const container = document.getElementById('membersDirectoryList');
+            const query = document.getElementById('memberSearch').value.toLowerCase().trim();
+            document.getElementById('membersTabCount').textContent = members.length;
+
+            const filtered = members.filter(m =>
+                m.name.toLowerCase().includes(query) ||
+                m.phone.includes(query) ||
+                (m.address && m.address.toLowerCase().includes(query))
+            );
+
+            container.innerHTML = '';
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="text-center py-8 text-sm text-slate-500">ምንም አባል አልተገኘም።</div>`;
+                return;
+            }
+
+            filtered.forEach(member => {
+                const stats = getMemberStats(member.id);
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-2xl p-4 shadow-xs border border-slate-200/80 flex items-center justify-between gap-3';
+                card.innerHTML = `
+                    <div class="space-y-1">
+                        <h3 class="font-bold text-sm text-slate-800">${escapeHtml(member.name)}</h3>
+                        <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                            <span>📞 ${escapeHtml(member.phone)}</span>
+                            ${member.address ? `<span>• 📍 ${escapeHtml(member.address)}</span>` : ''}
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700">ተገኝቷል: ${stats.present}</span>
+                            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-rose-50 text-rose-700">ቀርቷል: ${stats.absent}</span>
+                            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-amber-50 text-amber-700">በፍቃድ: ${stats.excused}</span>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col gap-1.5 shrink-0">
+                        <button onclick="openMemberModal('${member.id}')" class="p-2 rounded-xl bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700" title="አስተካክል">
+                            <i data-lucide="pencil" class="w-4 h-4"></i>
+                        </button>
+                        <button onclick="deleteMember('${member.id}')" class="p-2 rounded-xl bg-slate-100 text-rose-600 hover:bg-rose-50" title="ሰርዝ">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+            lucide.createIcons();
+        }
+
+        function openMemberModal(memberId = null) {
+            const title = document.getElementById('memberModalTitle');
+            const idInput = document.getElementById('editMemberId');
+            const nameInput = document.getElementById('memberName');
+            const phoneInput = document.getElementById('memberPhone');
+            const addressInput = document.getElementById('memberAddress');
+
+            if (memberId) {
+                const m = members.find(x => x.id === memberId);
+                if (!m) return;
+                title.textContent = 'የአባል መረጃ ማስተካከያ';
+                idInput.value = m.id;
+                nameInput.value = m.name;
+                phoneInput.value = m.phone;
+                addressInput.value = m.address || '';
+            } else {
+                title.textContent = 'አዲስ አባል መመዝገቢያ';
+                idInput.value = '';
+                nameInput.value = '';
+                phoneInput.value = '';
+                addressInput.value = '';
+            }
+            document.getElementById('memberModal').classList.remove('hidden');
+        }
+
+        function closeMemberModal() {
+            document.getElementById('memberModal').classList.add('hidden');
+        }
+
+        function saveMemberForm(e) {
+            e.preventDefault();
+            const id = document.getElementById('editMemberId').value;
+            const name = document.getElementById('memberName').value.trim();
+            const phone = document.getElementById('memberPhone').value.trim();
+            const address = document.getElementById('memberAddress').value.trim();
+
+            if (!name || !phone) return;
+
+            if (id) {
+                const idx = members.findIndex(m => m.id === id);
+                if (idx !== -1) {
+                    members[idx] = { ...members[idx], name, phone, address };
+                    showToast('የአባሉ መረጃ ተስተካክሏል');
+                }
+            } else {
+                members.push({ id: 'm_' + Date.now(), name, phone, address });
+                showToast('አዲስ አባል ተመዝግቧል');
+            }
+
+            saveToStorage(STORAGE_KEYS.MEMBERS, members);
+            closeMemberModal();
+            renderMembersList();
+            renderAttendanceList();
+        }
+
+        function deleteMember(memberId) {
+            const member = members.find(m => m.id === memberId);
+            if (!member) return;
+            members = members.filter(m => m.id !== memberId);
+            saveToStorage(STORAGE_KEYS.MEMBERS, members);
+            renderMembersList();
+            renderAttendanceList();
+            showToast(`${member.name} ከዝርዝር ተሰርዟል`);
+        }
+
+        // ==================== TAB 3: HISTORY & EXPORT ====================
+        function formatEthDate(ev) {
+            if (ev.month && ev.day) {
+                return `${ev.month} ${ev.day}፣ ${ev.year || '2019'} ዓ.ም`;
+            }
+            return ev.date || '';
+        }
+
+        function renderHistoryView() {
+            const container = document.getElementById('historyEventsView');
+            document.getElementById('eventsCountBadge').textContent = events.length;
+            container.innerHTML = '';
+
+            if (events.length === 0) {
+                container.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-sm text-slate-500 border border-slate-200">እስካሁን የተመዘገበ የአቴንዳንስ ታሪክ የለም።</div>`;
+                return;
+            }
+
+            events.forEach(ev => {
+                let present = 0, absent = 0, excused = 0;
+                Object.values(ev.records).forEach(rec => {
+                    const st = typeof rec === 'string' ? rec : rec?.status;
+                    if (st === 'present') present++;
+                    else if (st === 'absent') absent++;
+                    else if (st === 'excused') excused++;
+                });
+
+                const isFuneral = ev.type === 'ለቅሶ';
+                const badgeClass = isFuneral ? 'bg-slate-800 text-white' : 'bg-emerald-100 text-emerald-800';
+                const dateLabel = formatEthDate(ev);
+
+                const card = document.createElement('div');
+                card.onclick = () => openEventDetailModal(ev.id);
+                card.className = 'bg-white rounded-2xl p-4 shadow-xs border border-slate-200/80 active:scale-[0.99] transition cursor-pointer space-y-2.5';
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-bold px-2.5 py-1 rounded-lg ${badgeClass}">
+                            ${escapeHtml(ev.type)}
+                        </span>
+                        <span class="text-xs font-bold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-lg">
+                            📅 ${escapeHtml(dateLabel)}
+                        </span>
+                    </div>
+
+                    <div>
+                        <h3 class="font-bold text-sm text-slate-800">📍 ቦታ፡ ${escapeHtml(ev.location)}</h3>
+                        <p class="text-[11px] text-slate-500 mt-0.5">መዝጋቢ አመራር፡ <span class="font-semibold text-slate-700">${escapeHtml(ev.recordedBy)}</span></p>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs font-bold">
+                        <span class="text-emerald-700">✓ ተገኝተዋል: ${present}</span>
+                        <span class="text-rose-600">✕ ቀርተዋል: ${absent}</span>
+                        <span class="text-amber-600">! በፍቃድ: ${excused}</span>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function openEventDetailModal(eventId) {
+            const ev = events.find(e => e.id === eventId);
+            if (!ev) return;
+
+            selectedModalEventId = eventId;
+            const dateLabel = formatEthDate(ev);
+            document.getElementById('modalEventBadge').textContent = ev.type;
+            document.getElementById('modalEventTitle').textContent = `${dateLabel} • ${ev.location}`;
+
+            const presentList = [], absentList = [], excusedList = [];
+
+            Object.entries(ev.records).forEach(([mId, rec]) => {
+                const member = members.find(m => m.id === mId);
+                const name = member ? member.name : 'የተሰረዘ አባል';
+                const status = typeof rec === 'string' ? rec : rec?.status;
+                const note = typeof rec === 'object' && rec?.note ? ` (${rec.note})` : '';
+
+                if (status === 'present') presentList.push(name);
+                else if (status === 'absent') absentList.push(name + note);
+                else if (status === 'excused') excusedList.push(name + note);
+            });
+
+            document.getElementById('modalEventBody').innerHTML = `
+                <div class="bg-slate-50 p-3 rounded-xl text-xs text-slate-700 space-y-1">
+                    <div><strong>ወር እና ቀን፦</strong> ${escapeHtml(dateLabel)}</div>
+                    <div><strong>ቦታ፦</strong> ${escapeHtml(ev.location)}</div>
+                    <div><strong>መዝጋቢ አመራር፦</strong> ${escapeHtml(ev.recordedBy)}</div>
+                </div>
+
+                <div>
+                    <h4 class="font-bold text-xs text-emerald-700 mb-1">✓ የተገኙ አባላት (${presentList.length})</h4>
+                    <p class="text-xs text-slate-700 bg-emerald-50/70 p-2.5 rounded-xl leading-relaxed">
+                        ${presentList.length ? presentList.join('፣ ') : 'ማንም አልተገኘም'}
+                    </p>
+                </div>
+
+                <div>
+                    <h4 class="font-bold text-xs text-rose-700 mb-1">✕ የቀሩ አባላት (${absentList.length})</h4>
+                    <p class="text-xs text-slate-700 bg-rose-50/70 p-2.5 rounded-xl leading-relaxed">
+                        ${absentList.length ? absentList.join('፣ ') : 'ቀሪ የለም'}
+                    </p>
+                </div>
+
+                <div>
+                    <h4 class="font-bold text-xs text-amber-700 mb-1">! በፍቃድ የቀሩ (${excusedList.length})</h4>
+                    <p class="text-xs text-slate-700 bg-amber-50/70 p-2.5 rounded-xl leading-relaxed">
+                        ${excusedList.length ? excusedList.join('፣ ') : 'የለም'}
+                    </p>
+                </div>
+            `;
+
+            document.getElementById('deleteEventBtn').onclick = () => {
+                events = events.filter(e => e.id !== eventId);
+                saveToStorage(STORAGE_KEYS.EVENTS, events);
+                closeEventDetailModal();
+                renderHistoryView();
+                renderReportsView();
+                showToast('መዝገቡ ተሰርዟል');
+            };
+
+            document.getElementById('eventDetailModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeEventDetailModal() {
+            document.getElementById('eventDetailModal').classList.add('hidden');
+            selectedModalEventId = null;
+        }
+
+        function copyEventReportToClipboard() {
+            const ev = events.find(e => e.id === selectedModalEventId);
+            if (!ev) return;
+
+            const presentList = [], absentList = [], excusedList = [];
+            Object.entries(ev.records).forEach(([mId, rec]) => {
+                const member = members.find(m => m.id === mId);
+                const name = member ? member.name : 'የተሰረዘ አባል';
+                const status = typeof rec === 'string' ? rec : rec?.status;
+                const note = typeof rec === 'object' && rec?.note ? ` (${rec.note})` : '';
+
+                if (status === 'present') presentList.push(name);
+                else if (status === 'absent') absentList.push(name + note);
+                else if (status === 'excused') excusedList.push(name + note);
+            });
+
+            const reportText = 
+`📋 *የሰፈር አብሮአድጎች ማህበር አቴንዳንስ ሪፖርት*
+━━━━━━━━━━━━━━━━━━
+📌 *ሁነት፦* ${ev.type}
+📅 *ወር እና ቀን፦* ${formatEthDate(ev)}
+📍 *ቦታ፦* ${ev.location}
+✍️ *መዝጋቢ አመራር፦* ${ev.recordedBy}
+
+✅ *የተገኙ (${presentList.length})፦*
+${presentList.length ? presentList.join('፣ ') : 'የለም'}
+
+❌ *የቀሩ (${absentList.length})፦*
+${absentList.length ? absentList.join('፣ ') : 'የለም'}
+
+⚠️ *በፍቃድ የቀሩ (${excusedList.length})፦*
+${excusedList.length ? excusedList.join('፣ ') : 'የለም'}
+━━━━━━━━━━━━━━━━━━`;
+
+            copyTextSafely(reportText);
+            showToast('ሪፖርቱ ተቀድቷል! አሁን ቴሌግራም/ዋትስአፕ ላይ Paste ያድርጉ');
+        }
+
+        // ==================== TAB 4: REPORTS & ANALYTICS ====================
+        function renderReportsView() {
+            document.getElementById('statTotalMembers').textContent = members.length;
+            document.getElementById('statTotalMonthly').textContent = events.filter(e => e.type === 'ወርሃዊ ስብሰባ').length;
+            document.getElementById('statTotalFuneral').textContent = events.filter(e => e.type === 'ለቅሶ').length;
+
+            const container = document.getElementById('absenceReportList');
+            container.innerHTML = '';
+
+            const reportData = members.map(m => {
+                const stats = getMemberStats(m.id);
+                return { ...m, ...stats };
+            }).filter(m => m.absent > 0)
+              .sort((a, b) => b.absent - a.absent);
+
+            if (reportData.length === 0) {
+                container.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center text-sm text-slate-500 border border-slate-200">ሁሉም አባላት በጥሩ ሁኔታ እየተገኙ ነው! ቀሪ የለም።</div>`;
+                return;
+            }
+
+            reportData.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-2xl p-3.5 shadow-xs border border-slate-200 flex items-center justify-between gap-2';
+                card.innerHTML = `
+                    <div>
+                        <h4 class="font-bold text-sm text-slate-800">${escapeHtml(item.name)}</h4>
+                        <div class="flex flex-wrap gap-2 text-xs text-slate-500 mt-1">
+                            <span class="bg-slate-100 px-2 py-0.5 rounded-md">ወርሃዊ ስብሰባ ቀሪ: <strong class="text-slate-800">${item.monthlyAbsent}</strong></span>
+                            <span class="bg-slate-100 px-2 py-0.5 rounded-md">ለቅሶ ቀሪ: <strong class="text-slate-800">${item.funeralAbsent}</strong></span>
+                        </div>
+                    </div>
+                    <div class="shrink-0">
+                        <span class="inline-block px-3 py-1.5 rounded-xl bg-rose-100 text-rose-800 font-extrabold text-xs">
+                            ጠቅላላ: ${item.absent}
+                        </span>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // ==================== BACKUP & SYNC ====================
+        function openBackupModal() {
+            document.getElementById('backupModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeBackupModal() {
+            document.getElementById('backupModal').classList.add('hidden');
+        }
+
+        function exportDataToClipboard() {
+            const payload = JSON.stringify({ members, events, leaders });
+            copyTextSafely(payload);
+            showToast('ሙሉ መረጃው ተቀድቷል! ለሌሎች አመራሮች ይላኩት');
+        }
+
+        function importDataFromJson() {
+            const raw = document.getElementById('importJsonInput').value.trim();
+            if (!raw) {
+                showToast('እባክዎ መጀመሪያ የተላከውን ኮድ ይለጥፉ');
+                return;
+            }
+            try {
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed.members) && Array.isArray(parsed.events)) {
+                    members = parsed.members;
+                    events = parsed.events;
+                    if (Array.isArray(parsed.leaders) && parsed.leaders.length === 4) {
+                        leaders = parsed.leaders;
+                        activeLeader = leaders[0];
+                        saveToStorage(STORAGE_KEYS.LEADERS, leaders);
+                        renderLeadersDropdown();
+                    }
+                    saveToStorage(STORAGE_KEYS.MEMBERS, members);
+                    saveToStorage(STORAGE_KEYS.EVENTS, events);
+                    renderAttendanceList();
+                    renderMembersList();
+                    renderHistoryView();
+                    renderReportsView();
+                    document.getElementById('importJsonInput').value = '';
+                    closeBackupModal();
+                    showToast('መረጃው በተሳካ ሁኔታ ገብቷል!');
+                } else {
+                    showToast('የተሳሳተ የመረጃ ቅርጸት ነው');
+                }
+            } catch (err) {
+                showToast('ኮዱ ትክክል አይደለም! ሙሉውን ኮፒ አድርገው ይሞክሩ');
+            }
+        }
+
+        // ==================== UTILITIES ====================
+        function copyTextSafely(text) {
+            const area = document.getElementById('hiddenClipboardArea');
+            area.value = text;
+            area.select();
+            area.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+            } catch (e) {
+                console.error('Copy failed', e);
+            }
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = msg;
+            toast.classList.remove('hidden');
+
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3200);
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+    </script>
+</body>
+</html>
